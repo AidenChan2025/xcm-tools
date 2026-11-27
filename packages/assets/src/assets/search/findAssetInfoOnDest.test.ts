@@ -239,6 +239,35 @@ describe('findAssetOnDest', () => {
     expect(result).toEqual(mockDestinationAsset)
   })
 
+  it('should find non-system asset by symbol on Snowbridge destination', () => {
+    const currencyInput: TCurrencyInput = { id: '1337' }
+    const localErc20Asset: TAssetInfo = {
+      symbol: 'USDC',
+      assetId: '1337',
+      decimals: 6,
+      existentialDeposit: '1000',
+      location: {
+        parents: 1,
+        interior: {
+          X3: [{ Parachain: 1000 }, { PalletInstance: 50 }, { GeneralIndex: 1337 }]
+        }
+      }
+    }
+
+    vi.mocked(findAssetInfoOrThrowImpl).mockReturnValueOnce(localErc20Asset)
+    vi.mocked(findAssetInfoImpl).mockReturnValueOnce(mockDestinationAsset)
+
+    const result = findAssetInfoOnDest('AssetHubPolkadot', 'Ethereum', currencyInput)
+
+    expect(findAssetInfoImpl).toHaveBeenCalledWith(
+      'Ethereum',
+      { symbol: localErc20Asset.symbol },
+      null,
+      undefined
+    )
+    expect(result).toEqual(mockDestinationAsset)
+  })
+
   it('should find MYTH by symbol on Ethereum when origin is Mythos', () => {
     const currencyInput: TCurrencyInput = { symbol: 'MYTH' }
 

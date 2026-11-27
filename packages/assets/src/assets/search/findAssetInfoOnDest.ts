@@ -11,7 +11,6 @@ import type { TAssetInfo, TCurrencyInput, TCustomCtx } from '../../types'
 import { Foreign, Native } from '../assetSelectors'
 import { isCustomAsset } from '../customAssets'
 import { isStableCoinAsset } from '../isStableCoinAsset'
-import { isSystemAsset } from '../isSystemAsset'
 import { findAssetInfoImpl } from './findAssetInfo'
 import { findAssetInfoOrThrowImpl } from './findAssetInfoOrThrow'
 import { findStablecoinAssets } from './findStablecoinAssets'
@@ -60,7 +59,7 @@ const resolveAssetOnDest = <TCustomChain extends string = never>(
 
   const isSb = isSnowbridge(origin, destination)
 
-  if (isSb && isSystemAsset(resolvedOriginAsset)) {
+  if (isSb) {
     const match = findAssetInfoImpl(destination, { symbol: resolvedOriginAsset.symbol }, null, ctx)
     if (match) return match
   }
