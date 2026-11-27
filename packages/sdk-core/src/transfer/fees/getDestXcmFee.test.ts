@@ -80,8 +80,9 @@ describe('getDestXcmFee', () => {
     })
   })
 
-  it('returns 0n when paymentInfo attempt throws a non-InvalidCurrencyError', async () => {
-    vi.mocked(getReverseTxFee).mockRejectedValue(new Error('boom'))
+  it('surfaces a non-InvalidCurrencyError from the paymentInfo attempt', async () => {
+    const error = new Error('boom')
+    vi.mocked(getReverseTxFee).mockRejectedValue(error)
 
     const api = createApi()
     vi.spyOn(api, 'hasDryRunSupport').mockReturnValue(false)
@@ -99,20 +100,14 @@ describe('getDestXcmFee', () => {
       disableFallback: false
     } as TGetFeeForDestChainOptions<unknown, unknown, unknown>
 
-    const res = await getDestXcmFee(options)
+    await expect(getDestXcmFee(options)).rejects.toBe(error)
 
     expect(getReverseTxFee).toHaveBeenCalledWith(options, {
       location: unitAsset.location,
       amount: 1n
     })
 
-    expect(isSufficientDestination).toHaveBeenCalledWith(api, 'Astar', 'dest', unitAsset, 0n)
-    expect(res).toEqual({
-      fee: 0n,
-      feeType: 'paymentInfo',
-      asset: unitAsset,
-      sufficient: true
-    })
+    expect(isSufficientDestination).not.toHaveBeenCalled()
   })
 
   it('returns a padded “paymentInfo” fee when dry-run is not supported and origin asset has location', async () => {

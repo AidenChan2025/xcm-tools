@@ -87,7 +87,11 @@ export const getDestXcmFee = async <
     try {
       return await reverseFeeFor(asset, asset.amount)
     } catch (err: unknown) {
-      if (!(err instanceof InvalidCurrencyError) || !swapConfig) {
+      if (!(err instanceof InvalidCurrencyError)) {
+        throw err
+      }
+
+      if (!swapConfig) {
         return 0n
       }
 
